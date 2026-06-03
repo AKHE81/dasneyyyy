@@ -13,7 +13,11 @@ app.use(express.json());
 app.use(express.static('public'));
 
 // Database initialization
-const db = new Database('disney-tv.db');
+const DB_PATH = process.env.NODE_ENV === 'production'
+  ? '/opt/render/project/src/disney-tv.db'
+  : 'disney-tv.db';
+
+const db = new Database(DB_PATH);
 db.pragma('journal_mode = WAL');
 
 // Initialize database tables
@@ -118,6 +122,10 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, '0.0.0.0', () => {
   console.log(`Disney TV server running on port ${PORT}`);
 });
+
+// Render recommends setting these to avoid connection resets
+server.keepAliveTimeout = 120000;
+server.headersTimeout = 120000;
